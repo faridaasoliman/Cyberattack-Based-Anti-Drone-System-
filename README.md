@@ -1,6 +1,9 @@
 # 🛡️ Cyberattack-Based Anti-Drone Simulator
 
 
+
+---
+
 ## 📌 Overview
 
 The **Cyberattack-Based Anti-Drone Simulator** is a cybersecurity simulation project designed to demonstrate how cyberattacks can affect Unmanned Aerial Vehicles (UAVs) and how defensive mechanisms can detect and respond to suspicious behavior.
@@ -22,25 +25,25 @@ The system provides a controlled virtual environment where different attack scen
 
 The simulator implements four attack scenarios:
 
-| Attack                  | Description                                                   | Potential Impact                                |
-| ----------------------- | ------------------------------------------------------------- | ----------------------------------------------- |
-| 📍 GNSS Spoofing        | Introduces false navigation information into the simulation.  | Position manipulation and navigation deviation. |
-| 📡 Communication DoS    | Simulates disruption of the drone's communication link.       | Delayed updates and communication loss.         |
-| 🔁 Replay Attack        | Reuses previously recorded information or commands.           | Outdated information and inconsistent behavior. |
-| 🚫 Unauthorized Command | Simulates attempts to execute commands without authorization. | Unintended actions and mission deviation.       |
+| Attack                         | Description                                                   | Potential Impact                                |
+| ------------------------------ | ------------------------------------------------------------- | ----------------------------------------------- |
+| 📍 GNSS Spoofing               | Introduces false navigation information into the simulation.  | Position manipulation and navigation deviation. |
+| 📡 Communication DoS / Jamming | Simulates disruption of the drone's communication link.       | Delayed updates and communication loss.         |
+| 🔁 Replay Attack               | Reuses previously recorded information or commands.           | Outdated information and inconsistent behavior. |
+| 🚫 Unauthorized Command        | Simulates attempts to execute commands without authorization. | Unintended actions and mission deviation.       |
 
 ## 🏗️ System Architecture
 
 The system consists of six main components:
 
-| Component                           | Responsibility                                                           |
-| ----------------------------------- | ------------------------------------------------------------------------ |
-| 🚁 **Target UAV Simulator**         | Models drone movement, navigation, communication, and mission execution. |
-| ⚡ **Cyberattack-Effect Simulator**  | Applies simulated attack effects to the virtual environment.             |
-| 🔍 **Monitoring Module**            | Observes drone behavior and identifies suspicious conditions.            |
-| 🛡️ **Counter-UAV Decision Module** | Evaluates detected threats and determines defensive responses.           |
-| ⚖️ **Safety & Evaluation Module**   | Enforces safety restrictions and collects performance metrics.           |
-| ⚙️ **Simulation Engine**            | Coordinates all modules and manages simulation execution.                |
+| Component                           | Responsibility                                                                                        |
+| ----------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| 🚁 **Target UAV Simulator**         | Models drone movement, position, autopilot, and communication-link failsafe behavior.                 |
+| ⚡ **Cyberattack-Effect Simulator**  | Applies simulated GNSS spoofing, communication DoS/jamming, replay, and unauthorized-command effects. |
+| 🔍 **Monitoring Module**            | Observes drone behavior, compares reported and reference positions, and detects anomalies.            |
+| 🛡️ **Counter-UAV Decision Module** | Evaluates detected threats and applies authorization and safety checks before selecting a response.   |
+| ⚖️ **Safety & Evaluation Module**   | Enforces public-area and boundary restrictions and evaluates safety violations.                       |
+| ⚙️ **Simulation Engine**            | Coordinates simulation execution, records events, and assesses mission outcomes.                      |
 
 ### Simulation Workflow
 
@@ -53,27 +56,36 @@ flowchart TD
     E --> F{Suspicious Behavior Detected?}
     F -->|Yes| G[Counter-UAV Decision]
     F -->|No| H[Continue Monitoring]
-    G --> I[Safety Mechanisms]
+    G --> I[Authorization and Safety Checks]
     H --> I
-    I --> J[Record Metrics and Results]
-    J --> K[Simulation Evaluation]
+    I --> J[Safety Mechanisms]
+    J --> K[Record Events and Metrics]
+    K --> L[Simulation Evaluation]
 ```
 
-## 🔄 Simulation Environment
+## 🔄 Example Mission: Refinery Site Alpha
 
-### Refinery Site Alpha
+The primary case study models a hostile drone approaching a refinery tank farm.
 
-The primary case study models a drone approaching a restricted refinery facility.
+### Mission Scenario
 
-**Mission scenario:**
+- The drone must fly toward the refinery tank farm.
+- It must capture **five valid photographs** to complete its mission.
+- A photograph is considered valid only when the drone is hovering inside the predefined **25-meter photo zone**.
+- The defense initiates a simulated cyber effect at a configurable time, referred to as **Attack Start**.
+- The objective is to prevent mission completion by reducing the number of valid photographs below five, without allowing the drone to enter the public area.
 
-- The drone approaches the simulated facility.
-- It attempts to capture five valid photographs.
-- A photograph is considered valid only when captured inside the predefined target zone.
-- Different attack scenarios are introduced to evaluate their impact on mission execution.
-- Monitoring and defensive mechanisms observe and respond to abnormal behavior.
+### Mission Evaluation
 
-This scenario provides a consistent environment for comparing normal drone operations with attack-affected operations.
+The mission outcome depends on the drone's performance and the timing of the simulated effect.
+
+- **Mission Completed:** The drone successfully captures all five valid photographs.
+- **Mission Delayed:** The mission takes longer than expected.
+- **Mission Diverted:** The drone moves away from its intended mission path.
+- **Mission Aborted:** The mission is terminated.
+- **Mission Interrupted:** The mission is disrupted before successful completion.
+
+An important part of the evaluation is attack timing. If the simulated effect starts after all five photographs have already been captured, it cannot prevent the mission from succeeding.
 
 ## 🔍 Monitoring & Detection
 
@@ -83,58 +95,147 @@ Key monitoring indicators include:
 
 - **Position Consistency:** Compares reported drone position with the reference or radar position.
 - **Communication Freshness:** Checks communication-link age to identify delayed or stale updates.
-- **Command Authorization:** Ensures that only authorized simulated commands are accepted.
-- **Behavioral Anomalies:** Identifies suspicious deviations from expected operational behavior.
+- **Anomaly Detection:** Identifies suspicious deviations from expected operational behavior.
+
+The position error is represented by:
+
+[
+e(k)=|p\_{\text{reported}}-p\_{\text{reference}}|
+]
+
+Where:
+
+- (e(k)) represents the position error at simulation step (k).
+- (p\_{\text{reported}}) represents the reported drone position.
+- (p\_{\text{reference}}) represents the reference position.
+
+A significant difference between the two positions may indicate suspicious navigation behavior.
 
 ## 🛡️ Defensive & Safety Mechanisms
 
 The simulator incorporates defensive logic to reduce the impact of simulated attacks.
 
 - **Threat Detection:** Identifies suspicious navigation and communication conditions.
-- **Command Validation:** Rejects unauthorized commands.
+- **Authorization Checks:** Prevents unauthorized commands from being accepted.
+- **Safety Validation:** Checks whether a proposed effect is permitted under the current simulation conditions.
 - **Defensive Decision-Making:** Uses monitoring results to determine appropriate responses.
 - **Safety Interlock:** Withdraws simulated attack effects when the drone approaches a public area or moves outside permitted boundaries.
 - **Controlled Simulation:** Keeps all attack effects restricted to virtual data and simulated operations.
 
 ## 📊 Evaluation & Performance Metrics
 
-The project uses simulation results to assess the effectiveness of its monitoring and defensive mechanisms.
+The project supports batch evaluation to measure the effectiveness of its monitoring and defensive mechanisms across multiple simulation trials.
 
-Evaluation focuses on:
+| Metric                  | Purpose                                                                           |
+| ----------------------- | --------------------------------------------------------------------------------- |
+| Mission Completion Rate | Measures how often the drone successfully completes its mission.                  |
+| Mission Disruption Rate | Measures how often a simulated attack prevents successful mission completion.     |
+| Detection Rate / Recall | Measures the system's ability to identify simulated attacks.                      |
+| Precision               | Measures how accurately detected alerts represent actual simulated threats.       |
+| Detection Delay         | Measures the time between the start of an attack and its detection.               |
+| Path Deviation          | Measures how far the drone moves from its expected route.                         |
+| Confusion Matrix        | Summarizes detection outcomes, including true and false positives and negatives.  |
+| Safety Violations       | Tracks breaches of predefined simulation boundaries and public-area restrictions. |
 
-| Metric                       | Purpose                                                                     |
-| ---------------------------- | --------------------------------------------------------------------------- |
-| Detection Rate / Recall      | Measures the system's ability to identify simulated attacks.                |
-| Precision                    | Measures how accurately detected alerts represent actual simulated threats. |
-| False Positive Rate          | Evaluates incorrect alerts during normal operation.                         |
-| Mission Success Rate         | Measures whether the drone completes its assigned mission.                  |
-| Mission Failure / Abort Rate | Measures how often a mission is interrupted or prevented.                   |
-| Safety Violations            | Tracks breaches of predefined simulation boundaries.                        |
-
-The simulator also supports batch evaluation and CSV-based result collection for comparing different scenarios.
+Batch results can be exported to CSV files for further analysis and comparison.
 
 ## 🖥️ Technology Stack
 
-| Technology           | Usage                                     |
-| -------------------- | ----------------------------------------- |
-| 🐍 Python            | Core development and simulation logic     |
-| 🖼️ PySide6          | Graphical User Interface                  |
-| 📄 CSV               | Simulation metrics and result storage     |
-| 🧪 Automated Testing | Testing and validation of system behavior |
+| Technology         | Usage                                 |
+| ------------------ | ------------------------------------- |
+| 🐍 Python 3.10+    | Core development and simulation logic |
+| 🖼️ PySide6        | Graphical User Interface              |
+| 🔢 NumPy           | Numerical operations and calculations |
+| 📄 CSV             | Simulation metrics and result storage |
+| 🧪 Python Unittest | Automated testing                     |
 
-## 📁 Main Capabilities
+## 🚀 Setup & Installation
 
-- Interactive simulation through a graphical interface.
-- Multiple configurable cyberattack scenarios.
-- Continuous UAV state monitoring.
-- Defensive decision-making and safety enforcement.
-- Batch simulation and evaluation.
-- CSV-based performance reporting.
-- Automated testing.
+### Prerequisites
 
-## ⚙️ Simulation Timing
+- Python **3.10 or later**
+- pip package manager
 
-The Simulation Engine operates using a **0.1-second simulation tick**, coordinating drone behavior, attack effects, monitoring, and defensive responses.
+### 1. Clone the Repository
+
+```bash
+git clone <repository-url>
+cd <repository-folder>
+```
+
+### 2. Install Dependencies
+
+```bash
+pip install -r requirements.txt
+```
+
+This installs the required dependencies, including NumPy and PySide6.
+
+### 3. Run the Graphical Interface
+
+```bash
+python main.py
+```
+
+The GUI provides:
+
+- Live simulation.
+- Interactive simulation controls.
+- Batch evaluation.
+
+### 4. Run Headless Batch Evaluation
+
+```bash
+python main.py --batch 30 --csv results.csv
+```
+
+This executes 30 simulation trials without opening the graphical interface and exports the results to `results.csv`.
+
+### 5. Run Automated Tests
+
+```bash
+python -m unittest discover -s tests
+```
+
+This discovers and executes the automated tests located in the `tests` directory.
+
+## 📁 Project Structure
+
+The project is organized into modules corresponding to the main system components.
+
+| File                     | Module / Responsibility                                                                                                       |
+| ------------------------ | ----------------------------------------------------------------------------------------------------------------------------- |
+| `antidrone/uav.py`       | **Target UAV Simulator:** Position, operating mode, autopilot, and communication-link failsafe.                               |
+| `antidrone/attacks.py`   | **Cyberattack-Effect Simulator:** GNSS spoofing, communication DoS/jamming, replay, and unauthorized commands.                |
+| `antidrone/monitor.py`   | **Monitoring Module:** Position-error calculation and anomaly detection.                                                      |
+| `antidrone/decision.py`  | **Counter-UAV Decision Module:** Threat identification, authorization and safety checks, and effect selection.                |
+| `antidrone/safety.py`    | **Safety & Evaluation:** Public-area and boundary-breach checks, including the safety interlock.                              |
+| `antidrone/simulator.py` | **Simulation Engine:** Simulation execution, event logging, and outcome assessment.                                           |
+| `antidrone/batch.py`     | **Batch Evaluation:** Trials, mission completion and disruption rates, detection delay, path deviation, and confusion matrix. |
+| `qt_app.py`              | **Graphical Interface:** Qt-based user interface with a live map and batch evaluation tab.                                    |
+| `main.py`                | **Entry Point:** Launches the GUI or starts headless batch evaluation.                                                        |
+| `requirements.txt`       | Project dependencies.                                                                                                         |
+| `tests/`                 | Automated test suite.                                                                                                         |
+
+## 🔁 Reproducibility
+
+The project supports repeatable evaluation through batch simulation and structured result collection.
+
+For reproducible experiments:
+
+1. Use the same mission scenario and environment configuration.
+2. Keep attack parameters and attack start times consistent when comparing trials.
+3. Run the same number of trials for each experiment.
+4. Export results using the CSV option.
+5. Compare mission outcomes, detection performance, path deviation, and safety metrics.
+
+Example:
+
+```bash
+python main.py --batch 30 --csv results.csv
+```
+
+The exported CSV file provides a record of the batch evaluation results for further analysis.
 
 ## 🚧 Limitations & Future Improvements
 
@@ -160,7 +261,7 @@ This project was developed for **educational, research, and cybersecurity simula
 
 All attacks are represented through controlled changes to simulated data. The system does not perform real-world interference, unauthorized access, or attacks against physical UAVs or communication infrastructure.
 
-## 🚀 Project Purpose
+The safety interlock is an essential part of the simulation and is designed to prevent simulated effects from violating predefined public-area and operational boundaries.
 
-The project demonstrates the importance of cybersecurity in UAV environments by connecting attack simulation, threat monitoring, defensive decision-making, and safety evaluation within one integrated platform.
+---
 
