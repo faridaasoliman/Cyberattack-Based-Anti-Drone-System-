@@ -1,8 +1,5 @@
 # 🛡️ Cyberattack-Based Anti-Drone Simulator
 
-\<p align="center">   \<strong>A Python-based simulation platform for analyzing cyber threats against UAV systems and evaluating defensive mechanisms.\</strong> \</p>
-
----
 
 ## 📌 Overview
 
@@ -167,8 +164,3 @@ All attacks are represented through controlled changes to simulated data. The sy
 
 The project demonstrates the importance of cybersecurity in UAV environments by connecting attack simulation, threat monitoring, defensive decision-making, and safety evaluation within one integrated platform.
 
----
-
-\<p align="center">
-&#x20; \<strong>🛡️ Cybersecurity • UAV Simulation • Threat Detection • Defensive Systems\</strong>
-\</p>
