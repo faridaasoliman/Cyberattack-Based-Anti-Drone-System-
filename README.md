@@ -1,9 +1,6 @@
 # 🛡️ Cyberattack-Based Anti-Drone Simulator
 
 
-
----
-
 ## 📌 Overview
 
 The **Cyberattack-Based Anti-Drone Simulator** is a cybersecurity simulation project designed to demonstrate how cyberattacks can affect Unmanned Aerial Vehicles (UAVs) and how defensive mechanisms can detect and respond to suspicious behavior.
